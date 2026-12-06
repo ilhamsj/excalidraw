@@ -1,0 +1,87 @@
+name: Build and push Excalidraw image
+
+# Repo ini HANYA berisi konfigurasi. Source Excalidraw di-clone
+# di dalam runner saat workflow berjalan, jadi tidak masuk ke repo.
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    # Setiap hari 02:00 UTC: ambil upstream terbaru lalu build.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Upstream git ref (branch/tag/SHA)"
+        required: false
+        default: "master"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/excalidraw
+  UPSTREAM_REPO: https://github.com/excalidraw/excalidraw.git
+  UPSTREAM_REF: ${{ github.event.inputs.ref || 'master' }}
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-excalidraw
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo konfigurasi
+        uses: actions/checkout@v4
+
+      - name: Clone upstream Excalidraw (hanya di runner)
+        id: upstream
+        run: |
+          set -e
+          git init upstream-src
+          cd upstream-src
+          git remote add origin "$UPSTREAM_REPO"
+          git fetch --depth 1 origin "$UPSTREAM_REF"
+          git checkout --detach FETCH_HEAD
+          SHA=$(git rev-parse --short=7 HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Upstream commit: $SHA"
+          # .git tidak perlu ikut build context.
+          rm -rf .git
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login ke GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags & labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=sha-${{ steps.upstream.outputs.sha }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.upstream.outputs.sha }}
+            org.opencontainers.image.revision=${{ steps.upstream.outputs.sha }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./upstream-src
+          file: ./upstream-src/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

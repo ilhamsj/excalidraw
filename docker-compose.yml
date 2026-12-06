@@ -1,0 +1,7 @@
+services:
+  excalidraw:
+    image: ghcr.io/ilhamsj/excalidraw:latest
+    container_name: excalidraw
+    ports:
+      - "8080:80"
+    restart: unless-stopped
