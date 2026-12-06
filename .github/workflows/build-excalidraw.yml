@@ -8,8 +8,8 @@ on:
     branches:
       - master
   schedule:
-    # Setiap hari 02:00 UTC: ambil upstream terbaru lalu build.
-    - cron: "0 2 * * *"
+    # Setiap Senin 02:00 UTC: ambil upstream terbaru lalu build.
+    - cron: "0 2 * * 1"
   workflow_dispatch:
     inputs:
       ref:

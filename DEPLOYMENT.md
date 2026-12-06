@@ -74,8 +74,8 @@ Buka <http://localhost:8080>.
 
 ## 4. Auto-update
 
-Upstream dicek tiap hari oleh cron workflow (02:00 UTC). Di mesin lokal,
-tarik image baru secara berkala:
+Upstream dicek **seminggu sekali** oleh cron workflow (setiap Senin 02:00 UTC).
+Di mesin lokal, tarik image baru secara berkala:
 
 ```cron
 */15 * * * * cd /opt/excalidraw && docker compose pull -q && docker compose up -d --force-recreate >> /var/log/excalidraw-update.log 2>&1
