@@ -68,9 +68,28 @@ services:
     ports:
       - "8080:80"
     restart: unless-stopped
+    volumes:
+      - ./files:/usr/share/nginx/html/files:ro
 ```
 
 Buka <http://localhost:8080>.
+
+## 3a. Auto-load file `.excalidraw` lokal
+
+Letakkan file scene di folder `./files`, lalu buka URL dengan hash `#url=`:
+
+```bash
+mkdir -p files
+cp ~/Downloads/gambar.excalidraw files/
+xdg-open 'http://localhost:8080/#url=%2Ffiles%2Fgambar.excalidraw'
+```
+
+- Kunjungan pertama pada browser yang masih kosong akan langsung memuat scene.
+- Jika sudah ada scene lain, muncul konfirmasi untuk mengganti.
+- Setelah dimuat, scene tersimpan di browser (local-first); edit di browser
+  **tidak** menulis balik ke file di `./files` — simpan via **Export**.
+- Compose tidak bisa membuka browser otomatis. Untuk kiosk:
+  `chromium --kiosk 'http://localhost:8080/#url=%2Ffiles%2Fgambar.excalidraw'`.
 
 ## 4. Auto-update
 

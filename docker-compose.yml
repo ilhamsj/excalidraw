@@ -5,3 +5,7 @@ services:
     ports:
       - "8080:80"
     restart: unless-stopped
+    volumes:
+      # File .excalidraw lokal. Buka:
+      # http://localhost:8080/#url=/files/<nama-file>.excalidraw
+      - ./files:/usr/share/nginx/html/files:ro
