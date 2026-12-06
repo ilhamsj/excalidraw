@@ -5,6 +5,7 @@ Repo ini **tidak menyimpan source Excalidraw**. Isinya hanya:
 ```
 .github/workflows/build-excalidraw.yml   # clone upstream + build + push GHCR
 docker-compose.yml                       # menjalankan image
+nginx.conf                               # dipasang ke image: /files/ dan /d/<path>
 DEPLOYMENT.md                            # dokumen ini
 ```
 
@@ -77,11 +78,18 @@ Buka <http://localhost:8080>.
 ## 3a. Auto-load file `.excalidraw` lokal
 
 Letakkan file scene di folder `./files`, lalu buka URL dengan hash `#url=`:
+Image memakai `nginx.conf` dari repo ini (dipasang saat build). Mount folder berisi file
+`.excalidraw` ke `/usr/share/nginx/html/files` (read-only), lalu buka:
+
+- `http://localhost:8080/d/<path>`: langsung membuka `files/<path>.excalidraw`
+  (redirect ke `/#url=/files/<path>.excalidraw`), mis. `/d/gambar` atau `/d/rt/menu-admin`.
+- `http://localhost:8080/files/`: daftar file.
 
 ```bash
 mkdir -p files
 cp ~/Downloads/gambar.excalidraw files/
 xdg-open 'http://localhost:8080/#url=%2Ffiles%2Fgambar.excalidraw'
+xdg-open http://localhost:8080/d/gambar
 ```
 
 - Kunjungan pertama pada browser yang masih kosong akan langsung memuat scene.
@@ -90,6 +98,9 @@ xdg-open 'http://localhost:8080/#url=%2Ffiles%2Fgambar.excalidraw'
   **tidak** menulis balik ke file di `./files` — simpan via **Export**.
 - Compose tidak bisa membuka browser otomatis. Untuk kiosk:
   `chromium --kiosk 'http://localhost:8080/#url=%2Ffiles%2Fgambar.excalidraw'`.
+  **tidak** menulis balik ke file di `./files`, simpan via **Export**.
+- Compose tidak bisa membuka browser otomatis; pakai `xdg-open` atau
+  `chromium --kiosk http://localhost:8080/d/gambar`.
 
 ## 4. Auto-update
 

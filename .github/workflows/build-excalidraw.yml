@@ -53,6 +53,14 @@ jobs:
           # .git tidak perlu ikut build context.
           rm -rf .git
 
+      - name: Pasang nginx.conf ke image
+        run: |
+          cp nginx.conf upstream-src/nginx.conf
+          # Stage terakhir Dockerfile upstream adalah nginx; config ini menimpa default.conf
+          printf '\n!nginx.conf\n' >> upstream-src/.dockerignore
+          printf '\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\n' >> upstream-src/Dockerfile
+          tail -5 upstream-src/Dockerfile
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 

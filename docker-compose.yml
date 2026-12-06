@@ -8,4 +8,6 @@ services:
     volumes:
       # File .excalidraw lokal. Buka:
       # http://localhost:8080/#url=/files/<nama-file>.excalidraw
+      #   http://localhost:8080/d/<nama-file>   (tanpa .excalidraw)
+      #   http://localhost:8080/files/          (daftar file)
       - ./files:/usr/share/nginx/html/files:ro
